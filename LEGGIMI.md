@@ -1,6 +1,6 @@
-# Golf HCP per iPhone 0.8
+# Golf HCP per iPhone 0.9
 
-Stessa app della versione Android 0.7, come web app: si apre da Safari e si installa sulla schermata Home. Non serve un Mac, né l'App Store, né un account Apple a pagamento.
+Stessa app della versione Android 0.7.3, come web app: si apre da Safari e si installa sulla schermata Home. Non serve un Mac, né l'App Store, né un account Apple a pagamento.
 
 ## Installazione (una volta sola)
 1. Apri il link dell'app con **Safari** sull'iPhone.
@@ -14,7 +14,7 @@ Stessa app della versione Android 0.7, come web app: si apre da Safari e si inst
 - I rating di tutti i 902 percorsi federgolf (tabella del 21/11/2026) sono già dentro l'app.
 
 ## Registrare una gara
-Come su Android: data, campo (scrivi parte del nome e tocca il percorso), battitore, punti Stableford. CR, Slope e Par si compilano dal battitore e si possono correggere. Vedi subito HCP di gioco, score differential e nuovo HI; "Salva gara" aggiorna subito l'Handicap Index.
+Come su Android: data, campo (scrivi parte del nome e tocca il percorso), battitore e risultato. Sotto "Calcolo con" scegli **Punti Stableford** o **Colpi lordi** (l'app ricorda l'ultima scelta). Con i colpi lordi inserisci il totale già aggiustato: in ogni buca conta al massimo il doppio bogey netto (par + 2 + colpi ricevuti). CR, Slope e Par si compilano dal battitore e si possono correggere. Vedi subito HCP di gioco, score differential e nuovo HI; "Salva gara" aggiorna subito l'Handicap Index.
 
 ## Simula HCP
 Scheda "Simula HCP": stessi campi e stessi calcoli di Nuova gara (campo, battitore, Stableford, PCC, 9 buche, punteggio eccezionale), ma non salva niente. Mostra HCP di gioco, score differential, l'Handicap Index che avresti con quel risultato e la variazione rispetto a quello attuale. Utile prima di una gara per vedere quanti punti servono per scendere. "Azzera simulazione" pulisce i campi.
@@ -29,7 +29,8 @@ Scheda "Andamento": grafico dell'Handicap Index nel tempo. Scegli il periodo con
 Identiche alla versione Android (stesso codice di calcolo, verificato sul tuo export federgolf 2025-2026: 39 SD su 39 e 20 "Index Nuovo" su 20 uguali a federgolf).
 - HCP di gioco = HI × (Slope ÷ 113) + (CR − Par), arrotondato all'intero.
 - Score differential = (113 ÷ Slope) × [Par + HCP di gioco − (Stableford − 36) − CR − PCC], al decimo.
-- 9 buche: HCP di gioco = HI/2 × Slope/113 + (CR − Par); SD = differenziale delle 9 (Stableford − 18) + 0,52 × HI + 1,2.
+- Con i colpi lordi: Score differential = (113 ÷ Slope) × (colpi lordi aggiustati − CR − PCC), al decimo. Verificata sui 39 risultati federgolf di Stefano usando la colonna AGS: 39 SD su 39 uguali.
+- 9 buche: HCP di gioco = HI/2 × Slope/113 + (CR − Par); SD = differenziale delle 9 (Stableford − 18, oppure colpi − CR) + 0,52 × HI + 1,2.
 - Punteggio eccezionale: −1 o −2 su quella gara e sulle 19 valide precedenti.
 - HI = media dei migliori 8 SD corretti delle ultime 20 valide; tabella WHS sotto le 20 gare. Massimo 54.
 

@@ -30,6 +30,15 @@
     return round1(played + expected);
   }
   /** Punteggio eccezionale: -1 se SD almeno 7 sotto l'HI, -2 se almeno 10 sotto. */
+  /** Dai colpi lordi (WHS): (113 / Slope) x (lordo aggiustato - CR - PCC); il lordo aggiustato limita ogni buca a par + 2 + colpi ricevuti. */
+  function scoreDifferentialGross(slope, gross, cr, pcc) {
+    return round1((113.0 / slope) * (gross - cr - (pcc || 0)));
+  }
+  /** 9 buche con i colpi lordi: differenziale delle 9 giocate + 0,52 x HI + 1,2. */
+  function scoreDifferentialGross9(slope, gross, cr, pcc, hi) {
+    return round1((113.0 / slope) * (gross - cr - (pcc || 0)) + 0.52 * hi + 1.2);
+  }
+
   function exceptionalReduction(hiBefore, diff) {
     var gap = round1(hiBefore - diff);
     if (gap >= 10.0) return -2.0;
@@ -220,14 +229,14 @@
 
   function newRound() {
     return { id: 0, date: '', course: '', tee: '', courseRating: 0, slope: 0, par: 0, hiUsed: 0, playingHcp: 0,
-      stableford: 0, differential: 0, valid: true, imported: false, esr: 0, pcc: 0, holes: 18 };
+      stableford: 0, gross: 0, method: 'stb', differential: 0, valid: true, imported: false, esr: 0, pcc: 0, holes: 18 };
   }
 
   function parseHistory(rows) {
     var res = { rounds: [], skipped: 0, columns: '', error: null, teamSkipped: 0, federIndex: null };
     var header = -1;
     var cDate = -1, cDiff = -1, cStb = -1, cCr = -1, cSlope = -1, cPar = -1, cValid = -1, cPhcp = -1, cHi = -1,
-      cHiNew = -1, cTee = -1, cClub = -1, cEvent = -1, cFormula = -1, cEsr = -1, cPcc = -1, cHoles = -1, cCorrDiff = -1;
+      cHiNew = -1, cTee = -1, cClub = -1, cEvent = -1, cFormula = -1, cEsr = -1, cPcc = -1, cHoles = -1, cCorrDiff = -1, cAgs = -1;
     for (var i = 0; i < Math.min(rows.length, 30) && header < 0; i++) {
       var r = rows[i], d = -1, df = -1, st = -1, j, h;
       for (j = 0; j < r.length; j++) {
@@ -244,6 +253,7 @@
         if (cCorrDiff < 0 && (h === 'corr sd' || h === 'sd corr' || h.indexOf('sd corrett') >= 0 || h.indexOf('differenziale corr') >= 0)) cCorrDiff = j;
         if (cEsr < 0 && (h === 'corr' || h.indexOf('esr') >= 0 || h.indexOf('eccezional') >= 0)) cEsr = j;
         if (cPcc < 0 && h === 'pcc') cPcc = j;
+        if (cAgs < 0 && (h === 'ags' || h.indexOf('lordo agg') >= 0 || h.indexOf('adjusted gross') >= 0)) cAgs = j;
         if (cHoles < 0 && h.indexOf('buche') === 0 && h.indexOf('valid') < 0) cHoles = j;
         if (cClub < 0 && h.indexOf('esecutore') >= 0) cClub = j;
         if (cCircolo < 0 && (h.indexOf('circolo') >= 0 || h.indexOf('club') >= 0 || h.indexOf('campo') >= 0)) cCircolo = j;
@@ -296,6 +306,7 @@
       var team = notValid;
       x.esr = parseDouble(get(r, cEsr));
       x.pcc = parseInt2(get(r, cPcc));
+      x.gross = parseInt2(get(r, cAgs));
       var holes = parseInt2(get(r, cHoles));
       x.holes = holes > 0 ? holes : (x.par > 0 && x.par < 50 ? 9 : 18);
       var diff = get(r, cDiff);
@@ -303,6 +314,10 @@
         x.differential = round1(parseDouble(diff));
       } else if (!team && x.holes >= 18 && x.slope > 0 && x.par > 0 && x.courseRating > 0 && cStb >= 0 && cPhcp >= 0 && get(r, cStb)) {
         x.differential = scoreDifferential(x.slope, x.par, x.playingHcp, x.stableford, x.courseRating, x.pcc);
+      } else if (!team && x.gross > 0 && x.slope > 0 && x.courseRating > 0 && (x.holes >= 18 || x.hiUsed > 0)) {
+        x.method = 'colpi';
+        x.differential = x.holes >= 18 ? scoreDifferentialGross(x.slope, x.gross, x.courseRating, x.pcc)
+          : scoreDifferentialGross9(x.slope, x.gross, x.courseRating, x.pcc, x.hiUsed);
       } else {
         if (team) res.teamSkipped++; else res.skipped++;
         continue;
@@ -505,6 +520,7 @@
     MAX_INDEX: MAX_INDEX, FEDERGOLF_URL: FEDERGOLF_URL, round1: round1,
     playingHandicap: playingHandicap, scoreDifferential: scoreDifferential,
     playingHandicap9: playingHandicap9, scoreDifferential9: scoreDifferential9,
+    scoreDifferentialGross: scoreDifferentialGross, scoreDifferentialGross9: scoreDifferentialGross9,
     exceptionalReduction: exceptionalReduction, adjusted: adjusted, handicapIndex: handicapIndex,
     countingScores: countingScores, sortNewestFirst: sortNewestFirst, adjustedDifferentials: adjustedDifferentials,
     parseDouble: parseDouble, parseInt: parseInt2, parseDate: parseDate, newRound: newRound,

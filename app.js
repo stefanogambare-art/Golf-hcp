@@ -1,4 +1,4 @@
-/* Golf HCP per iPhone – interfaccia. Stesso comportamento della versione Android 0.7. */
+/* Golf HCP per iPhone – interfaccia. Stesso comportamento della versione Android 0.8. */
 (function () {
   'use strict';
   var G = window.GolfCore;
@@ -365,10 +365,24 @@
     f.slope = field(row, 'Slope', numInput('numeric'));
     f.par = field(row, 'Par', numInput('numeric'));
 
+    var mw = el('div', 'field'); mw.appendChild(el('span', 'lbl', 'Calcolo con')); card.appendChild(mw);
+    var seg = el('div', 'seg'); mw.appendChild(seg);
+    f.byGross = loadByGross();
+    f.segStb = el('button', null, 'Punti Stableford'); f.segStb.type = 'button';
+    f.segGross = el('button', null, 'Colpi lordi'); f.segGross.type = 'button';
+    seg.appendChild(f.segStb); seg.appendChild(f.segGross);
+    f.segStb.onclick = function () { setMethod(false); };
+    f.segGross.onclick = function () { setMethod(true); };
+
     var row2 = el('div', 'row3'); card.appendChild(row2);
     f.hi = field(row2, 'HI prima della gara', numInput('decimal', fmt1(currentIndex())));
     f.stb = field(row2, 'Punti Stableford', numInput('numeric'));
     f.pcc = field(row2, 'PCC', numInput('text', '0'));
+    f.stbLbl = f.stb.parentNode.querySelector('.lbl');
+    f.grossNote = el('p', 'hint', 'Inserisci il totale dei colpi già aggiustato: in ogni buca conta al massimo il doppio bogey netto ' +
+      '(par + 2 + colpi ricevuti). Se una buca è stata raccolta, conta quel massimo.');
+    card.appendChild(f.grossNote);
+    applyMethodLabels();
 
     var vl = el('label', 'check');
     f.valid = el('input'); f.valid.type = 'checkbox'; f.valid.checked = true;
@@ -396,6 +410,20 @@
     f.date.addEventListener('change', updatePreview);
     setTeeOptions(null);
     updatePreview();
+  }
+  function loadByGross() { try { return localStorage.getItem('golfhcp-bygross') === '1'; } catch (e) { return false; } }
+  function setMethod(g) {
+    f.byGross = g;
+    try { localStorage.setItem('golfhcp-bygross', g ? '1' : '0'); } catch (e) { /* niente */ }
+    f.stb.value = '';
+    applyMethodLabels();
+    updatePreview();
+  }
+  function applyMethodLabels() {
+    f.segStb.classList.toggle('on', !f.byGross);
+    f.segGross.classList.toggle('on', f.byGross);
+    f.stbLbl.textContent = f.byGross ? 'Colpi lordi' : 'Punti Stableford';
+    f.grossNote.style.display = f.byGross ? '' : 'none';
   }
   function updateCourseStatus(msg) {
     if (!f.status || !document.body.contains(f.status)) return;
@@ -457,15 +485,23 @@
     r.tee = pos >= 0 && pos < teeOptions.length ? teeOptions[pos].color : '';
     r.courseRating = cr; r.slope = slope; r.par = par;
     r.hiUsed = G.parseDouble(hiS);
-    r.stableford = G.parseInt(stbS);
+    var score = G.parseInt(stbS);
+    if (f.byGross) {
+      if (score < (par < 50 ? 18 : 36) || score > 250) return null;
+      r.gross = score; r.method = 'colpi';
+    } else {
+      r.stableford = score; r.method = 'stb';
+    }
     r.pcc = G.parseInt(f.pcc.value);
     r.holes = par < 50 ? 9 : 18;
     if (r.holes === 9) {
       r.playingHcp = G.playingHandicap9(r.hiUsed, slope, cr, par);
-      r.differential = G.scoreDifferential9(slope, par, r.playingHcp, r.stableford, cr, r.pcc, r.hiUsed);
+      r.differential = f.byGross ? G.scoreDifferentialGross9(slope, r.gross, cr, r.pcc, r.hiUsed)
+        : G.scoreDifferential9(slope, par, r.playingHcp, r.stableford, cr, r.pcc, r.hiUsed);
     } else {
       r.playingHcp = G.playingHandicap(r.hiUsed, slope, cr, par);
-      r.differential = G.scoreDifferential(slope, par, r.playingHcp, r.stableford, cr, r.pcc);
+      r.differential = f.byGross ? G.scoreDifferentialGross(slope, r.gross, cr, r.pcc)
+        : G.scoreDifferential(slope, par, r.playingHcp, r.stableford, cr, r.pcc);
     }
     r.valid = f.valid.checked;
     r.esr = r.valid ? G.exceptionalReduction(r.hiUsed, r.differential) : 0;
@@ -496,6 +532,7 @@
     var phcp = par < 50 ? G.playingHandicap9(hiNow, slope, cr, par) : G.playingHandicap(hiNow, slope, cr, par);
     if (par < 50) box.appendChild(el('p', 'hint', 'Percorso da 9 buche: SD = differenziale delle 9 giocate + atteso sulle altre 9 (0,52 × HI + 1,2).'));
     box.appendChild(line('HCP di gioco', String(phcp)));
+    if (f.byGross) box.appendChild(el('p', 'hint', 'Colpi massimi per buca: par + 2 + colpi ricevuti'));
     var r = buildRound();
     if (r) {
       box.appendChild(line('Score differential', fmt1(r.differential)));
@@ -512,17 +549,18 @@
           box.appendChild(el('p', 'hint', 'Attuale ' + fmt1(now)));
         }
       } else box.appendChild(el('p', 'hint', "Gara non valida: l'HI non cambia"));
-    } else box.appendChild(el('p', 'hint', 'Inserisci i punti Stableford per lo score differential.'));
+    } else box.appendChild(el('p', 'hint', f.byGross ? 'Inserisci i colpi lordi per lo score differential.' : 'Inserisci i punti Stableford per lo score differential.'));
   }
   function saveRound() {
     var r = buildRound();
-    if (!r) { toast('Completa CR, Slope (55-155), Par, HI e punti Stableford'); return; }
+    if (!r) { toast(f.byGross ? 'Completa CR, Slope (55-155), Par, HI e colpi lordi' : 'Completa CR, Slope (55-155), Par, HI e punti Stableford'); return; }
     var before = currentIndex();
     r.id = newId();
     state.rounds.push(r); persist();
     refreshHeader();
     var after = currentIndex();
-    var msg = 'HCP di gioco: ' + r.playingHcp + '\nScore differential: ' + fmt1(r.differential) +
+    var msg = 'HCP di gioco: ' + r.playingHcp +
+      (r.method === 'colpi' ? '\nColpi lordi: ' + r.gross : '\nPunti Stableford: ' + r.stableford) + '\nScore differential: ' + fmt1(r.differential) +
       (r.esr !== 0 ? '\nRiduzione punteggio eccezionale: ' + fmt1(r.esr) : '') +
       '\n\nHandicap Index: ' + fmt1(before) + ' → ' + fmt1(after);
     dialog('Gara salvata', msg, [{ label: 'OK', primary: true }]);
@@ -566,7 +604,7 @@
       if (counting[r.id]) t1.appendChild(el('span', 'star', '★ '));
       t1.appendChild(document.createTextNode(displayDate(r.date) + '   SD ' + fmt1(r.differential) + corr));
       var detail = (r.course ? r.course : 'Campo non indicato') + (r.tee ? ' · ' + r.tee : '') +
-        (r.stableford > 0 ? ' · ' + r.stableford + ' punti' : '') +
+        (r.method === 'colpi' ? ' · ' + r.gross + ' colpi lordi' : (r.stableford > 0 ? ' · ' + r.stableford + ' punti' : '')) +
         (r.playingHcp !== 0 || !r.imported ? ' · HCP gioco ' + r.playingHcp : '') +
         (r.holes === 9 ? ' · 9 buche' : '') + (r.esr ? ' · eccezionale ' + fmt1(r.esr) : '') +
         (r.valid ? '' : ' · NON valida') + (r.imported ? ' · importata' : '');
@@ -661,10 +699,10 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   function doExport() {
-    var s = 'Data;Campo;Battitore;CR;Slope;Par;HI;HCP gioco;Stableford;Differenziale;Valida\n';
+    var s = 'Data;Campo;Battitore;CR;Slope;Par;HI;HCP gioco;Calcolo;Stableford;Colpi lordi;Differenziale;Valida\n';
     rounds().forEach(function (r) {
       s += [r.date, r.course.replace(/;/g, ','), r.tee, fmt1(r.courseRating), r.slope, r.par, fmt1(r.hiUsed), r.playingHcp,
-        r.stableford, fmt1(r.differential), r.valid ? 'si' : 'no'].join(';') + '\n';
+        r.method === 'colpi' ? 'colpi' : 'stableford', r.stableford, r.gross > 0 ? r.gross : '', fmt1(r.differential), r.valid ? 'si' : 'no'].join(';') + '\n';
     });
     shareFile('golf-hcp-' + today() + '.csv', s, 'text/csv');
   }
@@ -723,11 +761,12 @@
     fm.textContent = 'Formule usate\n' +
       'HCP di gioco = HI × (Slope ÷ 113) + (CR − Par), arrotondato all\'intero.\n' +
       'Score differential = (113 ÷ Slope) × [Par + HCP di gioco − (Stableford − 36) − CR − PCC], al decimo.\n' +
-      '9 buche: HCP di gioco = HI/2 × Slope/113 + (CR − Par); SD = differenziale delle 9 (con Stableford − 18) + 0,52 × HI + 1,2.\n' +
+      'Con i colpi lordi: Score differential = (113 ÷ Slope) × (colpi lordi aggiustati − CR − PCC); in ogni buca contano al massimo par + 2 + colpi ricevuti (doppio bogey netto).\n' +
+      '9 buche: HCP di gioco = HI/2 × Slope/113 + (CR − Par); SD = differenziale delle 9 (con Stableford − 18, o colpi − CR) + 0,52 × HI + 1,2.\n' +
       'Punteggio eccezionale: SD almeno 7 sotto l\'HI → −1, almeno 10 sotto → −2, applicato a quella gara e alle 19 precedenti.\n' +
       'Handicap Index = media dei migliori 8 delle ultime 20 gare valide. Con meno di 20 gare si usa la tabella WHS ' +
       '(3 gare: migliore −2; 4: migliore −1; 5: migliore; 6: media 2 migliori −1; 7-8: 2; 9-11: 3; 12-14: 4; 15-16: 5; 17-18: 6; 19: 7).\n' +
-      'Rating da ' + G.FEDERGOLF_URL + '\nVersione iPhone 0.8';
+      'Rating da ' + G.FEDERGOLF_URL + '\nVersione iPhone 0.9';
   }
   var refreshing = false;
   async function refreshCourses(manual) {
