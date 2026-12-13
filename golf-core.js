@@ -7,7 +7,8 @@
   var MAX_INDEX = 54.0;
   var FEDERGOLF_URL = 'https://areariservata.federgolf.it/SlopeAndCourseRating/Index';
 
-  function round1(v) { return Math.round(v * 10.0) / 10.0; }
+  // al decimo, 0,05 per eccesso; il margine evita gli errori della virgola mobile (12,65 -> 12,7)
+  function round1(v) { return Math.floor(v * 10.0 + 0.5 + 1e-9) / 10.0; }
 
   // ---------------- HandicapCalc ----------------
   /** HCP di gioco = HI x (Slope / 113) + (CR - Par), arrotondato all'intero più vicino. */

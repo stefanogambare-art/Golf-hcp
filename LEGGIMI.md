@@ -1,4 +1,4 @@
-# Golf HCP per iPhone 0.9.1
+# Golf HCP per iPhone 0.9.2
 
 Stessa app della versione Android 0.7.3, come web app: si apre da Safari e si installa sulla schermata Home. Non serve un Mac, né l'App Store, né un account Apple a pagamento.
 
@@ -32,6 +32,7 @@ Identiche alla versione Android (stesso codice di calcolo, verificato sul tuo ex
 - Con i colpi lordi: Score differential = (113 ÷ Slope) × (colpi lordi aggiustati − CR − PCC), al decimo. Verificata sui 39 risultati federgolf di Stefano usando la colonna AGS: 39 SD su 39 uguali.
 - 9 buche: HCP di gioco = HI9 × Slope/113 + (CR − Par); SD = differenziale delle 9 (Stableford − 18, oppure colpi − CR) + 0,52 × HI + 1,2. HI9 è metà dell'HI arrotondata al decimo, con lo 0,05 per eccesso (HI 12,1 → 6,1), come fa federgolf: verificato sulla gara di Vigevano del 12/12/2026 (HCP di gioco 7, SD 19,4).
 - Punteggio eccezionale: −1 o −2 su quella gara e sulle 19 valide precedenti.
+- Gli arrotondamenti al decimo portano lo 0,05 per eccesso (12,65 → 12,7), come federgolf.
 - HI = media dei migliori 8 SD corretti delle ultime 20 valide; tabella WHS sotto le 20 gare. Massimo 54.
 
 ## Differenze rispetto ad Android
