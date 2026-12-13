@@ -1,4 +1,4 @@
-/* Golf HCP per iPhone – interfaccia. Stesso comportamento della versione Android 0.8.2. */
+/* Golf HCP per iPhone – interfaccia. Stesso comportamento della versione Android 0.9.3. */
 (function () {
   'use strict';
   var G = window.GolfCore;
@@ -766,7 +766,7 @@
       'Punteggio eccezionale: SD almeno 7 sotto l\'HI → −1, almeno 10 sotto → −2, applicato a quella gara e alle 19 precedenti.\n' +
       'Handicap Index = media dei migliori 8 delle ultime 20 gare valide. Con meno di 20 gare si usa la tabella WHS ' +
       '(3 gare: migliore −2; 4: migliore −1; 5: migliore; 6: media 2 migliori −1; 7-8: 2; 9-11: 3; 12-14: 4; 15-16: 5; 17-18: 6; 19: 7).\n' +
-      'Rating da ' + G.FEDERGOLF_URL + '\nVersione iPhone 0.9.2';
+      'Rating da ' + G.FEDERGOLF_URL + '\nVersione iPhone 0.9.3';
   }
   var refreshing = false;
   async function refreshCourses(manual) {
@@ -811,6 +811,6 @@
   showTab(0);
   if (!courses.length || Date.now() - coursesTime > REFRESH_MS) refreshCourses(false);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});
   window.GolfApp = { state: function () { return state; }, courses: function () { return courses; } };
 })();

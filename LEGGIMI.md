@@ -1,4 +1,4 @@
-# Golf HCP per iPhone 0.9.2
+# Golf HCP per iPhone 0.9.3
 
 Stessa app della versione Android 0.7.3, come web app: si apre da Safari e si installa sulla schermata Home. Non serve un Mac, né l'App Store, né un account Apple a pagamento.
 
