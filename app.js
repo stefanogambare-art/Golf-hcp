@@ -1,4 +1,4 @@
-/* Golf HCP per iPhone – interfaccia. Stesso comportamento della versione Android 0.8. */
+/* Golf HCP per iPhone – interfaccia. Stesso comportamento della versione Android 0.8.1. */
 (function () {
   'use strict';
   var G = window.GolfCore;
@@ -325,7 +325,7 @@
         box.appendChild(el('p', 'hint', 'CR ' + fmt1(t.cr) + ' · Slope ' + t.slope + ' · Par ' + t.par));
       });
       if (p.chosen.tees.length && p.chosen.tees[0].par < 50)
-        box.appendChild(el('p', 'hint', 'Percorso da 9 buche: HCP di gioco = HI/2 × Slope/113 + (CR − Par).'));
+        box.appendChild(el('p', 'hint', 'Percorso da 9 buche: HCP di gioco = (HI/2, al decimo) × Slope/113 + (CR − Par).'));
       return;
     }
     var cr = G.parseDouble(p.cr.value), slope = G.parseInt(p.slope.value), par = G.parseInt(p.par.value);
@@ -762,11 +762,11 @@
       'HCP di gioco = HI × (Slope ÷ 113) + (CR − Par), arrotondato all\'intero.\n' +
       'Score differential = (113 ÷ Slope) × [Par + HCP di gioco − (Stableford − 36) − CR − PCC], al decimo.\n' +
       'Con i colpi lordi: Score differential = (113 ÷ Slope) × (colpi lordi aggiustati − CR − PCC); in ogni buca contano al massimo par + 2 + colpi ricevuti (doppio bogey netto).\n' +
-      '9 buche: HCP di gioco = HI/2 × Slope/113 + (CR − Par); SD = differenziale delle 9 (con Stableford − 18, o colpi − CR) + 0,52 × HI + 1,2.\n' +
+      '9 buche: HCP di gioco = (HI/2, al decimo) × Slope/113 + (CR − Par); SD = differenziale delle 9 (con Stableford − 18, o colpi − CR) + 0,52 × HI + 1,2.\n' +
       'Punteggio eccezionale: SD almeno 7 sotto l\'HI → −1, almeno 10 sotto → −2, applicato a quella gara e alle 19 precedenti.\n' +
       'Handicap Index = media dei migliori 8 delle ultime 20 gare valide. Con meno di 20 gare si usa la tabella WHS ' +
       '(3 gare: migliore −2; 4: migliore −1; 5: migliore; 6: media 2 migliori −1; 7-8: 2; 9-11: 3; 12-14: 4; 15-16: 5; 17-18: 6; 19: 7).\n' +
-      'Rating da ' + G.FEDERGOLF_URL + '\nVersione iPhone 0.9';
+      'Rating da ' + G.FEDERGOLF_URL + '\nVersione iPhone 0.9.1';
   }
   var refreshing = false;
   async function refreshCourses(manual) {

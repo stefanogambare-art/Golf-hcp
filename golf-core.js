@@ -21,7 +21,12 @@
   }
   /** 9 buche: HCP di gioco = (HI / 2) x (Slope / 113) + (CR - Par). */
   function playingHandicap9(hi, slope, cr, par) {
-    return Math.round(hi / 2.0 * (slope / 113.0) + (cr - par));
+    return Math.round(nineHoleIndex(hi) * (slope / 113.0) + (cr - par));
+  }
+  /** HI per 9 buche: metà dell'HI arrotondata al decimo, con lo 0,05 per eccesso (12,1 -> 6,1). */
+  function nineHoleIndex(hi) {
+    var tenths = Math.round(hi * 10);
+    return Math.floor((tenths + 1) / 2) / 10;
   }
   /** 9 buche: differenziale delle 9 giocate + atteso sulle altre 9 (0,52 x HI + 1,2). */
   function scoreDifferential9(slope, par, phcp, stb, cr, pcc, hi) {
@@ -519,7 +524,7 @@
     indexHistory: indexHistory, trendSummary: trendSummary,
     MAX_INDEX: MAX_INDEX, FEDERGOLF_URL: FEDERGOLF_URL, round1: round1,
     playingHandicap: playingHandicap, scoreDifferential: scoreDifferential,
-    playingHandicap9: playingHandicap9, scoreDifferential9: scoreDifferential9,
+    playingHandicap9: playingHandicap9, nineHoleIndex: nineHoleIndex, scoreDifferential9: scoreDifferential9,
     scoreDifferentialGross: scoreDifferentialGross, scoreDifferentialGross9: scoreDifferentialGross9,
     exceptionalReduction: exceptionalReduction, adjusted: adjusted, handicapIndex: handicapIndex,
     countingScores: countingScores, sortNewestFirst: sortNewestFirst, adjustedDifferentials: adjustedDifferentials,
