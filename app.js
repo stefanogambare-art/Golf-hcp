@@ -1,4 +1,4 @@
-/* Golf HCP per iPhone – interfaccia. Stesso comportamento della versione Android 0.9.3. */
+/* Golf HCP per iPhone – interfaccia. Stesso comportamento della versione Android 0.9.4. */
 (function () {
   'use strict';
   var G = window.GolfCore;
@@ -113,7 +113,7 @@
     var c = $('content');
     c.innerHTML = '';
     window.scrollTo(0, 0);
-    if (i === 0) buildNewRound(c, false); else if (i === 1) buildSimulation(c); else if (i === 2) buildPlayingHcp(c); else if (i === 3) buildTrend(c); else if (i === 4) buildHistory(c); else buildSettings(c);
+    if (i === 0) buildNewRound(c, false); else if (i === 1) buildSimulation(c); else if (i === 2) buildPlayingHcp(c); else if (i === 3) buildTrend(c, false); else if (i === 4) buildTrend(c, true); else if (i === 5) buildHistory(c); else buildSettings(c);
   }
 
   // ---------------- nuova gara ----------------
@@ -137,10 +137,12 @@
     d.setMonth(d.getMonth() + m);
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
-  function buildTrend(c) {
-    tr.points = G.indexHistory(rounds());
+  function buildTrend(c, sd) {
+    tr.sd = !!sd;
+    tr.points = sd ? G.sdSeries(rounds()) : G.indexHistory(rounds());
+    tr.ref = sd ? G.indexHistory(rounds()) : null;
     if (!tr.points.length) {
-      c.appendChild(el('p', 'hint pad', "Servono almeno 3 gare valide per disegnare l'andamento dell'Handicap Index. Registra le gare o importa lo storico federgolf."));
+      c.appendChild(el('p', 'hint pad', sd ? 'Nessuna gara valida da mostrare. Registra le gare o importa lo storico federgolf.' : "Servono almeno 3 gare valide per disegnare l'andamento dell'Handicap Index. Registra le gare o importa lo storico federgolf."));
       return;
     }
     var first = tr.points[0].date, last = today();
@@ -187,7 +189,8 @@
     });
     tr.chart = el('div', 'chart-card'); c.appendChild(tr.chart);
     tr.stats = el('div', 'result'); c.appendChild(tr.stats);
-    c.appendChild(el('p', 'hint pad', "Un punto per ogni giorno di gara: l'Handicap Index dopo quella gara. Per le gare importate dall'Excel federgolf è l'\"Index Nuovo\" ufficiale; per le altre è calcolato dall'app. Tocca il grafico per leggere un punto."));
+    if (sd) c.appendChild(el('p', 'hint pad', "Un punto per ogni gara valida: lo score differential (senza correzioni per punteggio eccezionale). La linea grigia è l'Handicap Index. Tocca il grafico per leggere un punto."));
+    else c.appendChild(el('p', 'hint pad', "Un punto per ogni giorno di gara: l'Handicap Index dopo quella gara. Per le gare importate dall'Excel federgolf è l'\"Index Nuovo\" ufficiale; per le altre è calcolato dall'app. Tocca il grafico per leggere un punto."));
     drawTrend();
   }
   function drawTrend() {
@@ -202,13 +205,21 @@
       return;
     }
     var pts = s.points.slice();
-    if (s.before && s.before.date < pts[0].date) pts.unshift({ date: from, hi: s.before.hi, carried: true });
+    if (!tr.sd && s.before && s.before.date < pts[0].date) pts.unshift({ date: from, hi: s.before.hi, carried: true });
+    // SD: HI di riferimento (in vigore a inizio periodo + cambi nel periodo)
+    var ref = [];
+    if (tr.sd && tr.ref) {
+      var prev = null;
+      tr.ref.forEach(function (p) { if (p.date <= from) prev = p; else if (p.date <= to) ref.push(p); });
+      if (prev) ref.unshift({ date: from, hi: prev.hi });
+    }
     var W = 340, H = 220, L = 34, R = 10, T = 12, B = 28;
     // asse X proporzionale alle date tra Dal e Al (come su Android)
     var t0 = Date.parse(from || pts[0].date), t1 = Date.parse(to || pts[pts.length - 1].date);
     if (Date.parse(pts[0].date) < t0) t0 = Date.parse(pts[0].date);
     if (t1 === t0) { t0 -= 86400000 * 15; t1 += 86400000 * 15; }
-    var lo = Math.min.apply(null, pts.map(function (p) { return p.hi; })), hi = Math.max.apply(null, pts.map(function (p) { return p.hi; }));
+    var allv = pts.concat(ref).map(function (p) { return p.hi; });
+    var lo = Math.min.apply(null, allv), hi = Math.max.apply(null, allv);
     lo = Math.floor(lo - 0.5); hi = Math.ceil(hi + 0.5);
     var step = hi - lo > 12 ? 4 : hi - lo > 6 ? 2 : 1;
     lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
@@ -216,7 +227,7 @@
     function Y(v) { return T + (hi - v) / (hi - lo) * (H - T - B); }
     var ns = 'http://www.w3.org/2000/svg';
     function sv(tag, attrs, text) { var e = document.createElementNS(ns, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
-    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'chart', role: 'img', 'aria-label': 'Andamento Handicap Index' });
+    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'chart', role: 'img', 'aria-label': tr.sd ? 'Andamento score differential' : 'Andamento Handicap Index' });
     for (var v = lo; v <= hi + 1e-9; v += step) {
       svg.appendChild(sv('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), 'class': 'grid' }));
       svg.appendChild(sv('text', { x: L - 6, y: Y(v) + 4, 'class': 'ylab', 'text-anchor': 'end' }, String(v)));
@@ -228,8 +239,17 @@
       svg.appendChild(sv('text', { x: k === 0 ? L : k === 2 ? W - R : (L + W - R) / 2, y: H - 8, 'class': 'xlab',
         'text-anchor': k === 0 ? 'start' : k === 2 ? 'end' : 'middle' }, lab));
     });
+    if (ref.length) {
+      var rpath = '';
+      ref.forEach(function (p, i) { var x = Math.max(X(p.date), L); rpath += (i ? (' H' + x.toFixed(1) + ' V' + Y(p.hi).toFixed(1)) : ('M' + x.toFixed(1) + ' ' + Y(p.hi).toFixed(1))); });
+      rpath += ' H' + (W - R);
+      svg.appendChild(sv('path', { d: rpath, 'class': 'refline' }));
+    }
     var dpath = '';
-    pts.forEach(function (p, i) { dpath += (i ? (' H' + X(p.date).toFixed(1) + ' V' + Y(p.hi).toFixed(1)) : ('M' + X(p.date).toFixed(1) + ' ' + Y(p.hi).toFixed(1))); });
+    pts.forEach(function (p, i) {
+      var x = X(p.date).toFixed(1), y = Y(p.hi).toFixed(1);
+      dpath += i === 0 ? ('M' + x + ' ' + y) : tr.sd ? (' L' + x + ' ' + y) : (' H' + x + ' V' + y);
+    });
     svg.appendChild(sv('path', { d: dpath, 'class': 'line' }));
     pts.forEach(function (p) { if (!p.carried) svg.appendChild(sv('circle', { cx: X(p.date), cy: Y(p.hi), r: 3, 'class': 'dot' })); });
     var mark = sv('g', { 'class': 'mark', visibility: 'hidden' });
@@ -241,6 +261,7 @@
       mark.setAttribute('visibility', 'visible');
       mLine.setAttribute('x1', X(best.date)); mLine.setAttribute('x2', X(best.date));
       mDot.setAttribute('cx', X(best.date)); mDot.setAttribute('cy', Y(best.hi));
+      if (tr.sd) { readout.textContent = displayDate(best.date) + ' · SD ' + fmt1(best.hi) + (best.course ? ' · ' + best.course : ''); return; }
       readout.textContent = displayDate(best.date) + ' · HI ' + fmt1(best.hi) + (best.official ? ' (federgolf)' : '') + (best.rounds > 1 ? ', ' + best.rounds + ' gare' : '');
     }
     function pick(ev) {
@@ -251,6 +272,7 @@
     show(s.points[s.points.length - 1]);
     svg.addEventListener('pointerdown', pick);
     svg.addEventListener('pointermove', function (e) { if (e.buttons || e.pointerType === 'touch') pick(e); });
+    if (tr.sd) { sdStats(s.points); return; }
     var ch = s.change;
     tr.stats.appendChild(line('Inizio periodo', fmt1(s.start.hi) + '  ' + displayDate(s.start.date)));
     tr.stats.appendChild(line('Fine periodo', fmt1(s.end.hi) + '  ' + displayDate(s.end.date)));
@@ -258,6 +280,20 @@
     tr.stats.appendChild(line('Minimo', fmt1(s.min.hi) + '  ' + displayDate(s.min.date)));
     tr.stats.appendChild(line('Massimo', fmt1(s.max.hi) + '  ' + displayDate(s.max.date)));
     tr.stats.appendChild(line('Giorni di gara nel periodo', String(s.points.length)));
+  }
+
+  function sdStats(pts) {
+    var v = pts.map(function (p) { return p.hi; }), sum = v.reduce(function (a, b) { return a + b; }, 0);
+    var sorted = v.slice().sort(function (a, b) { return a - b; }), k = Math.min(8, v.length);
+    var best = sorted.slice(0, k).reduce(function (a, b) { return a + b; }, 0) / k;
+    var min = pts[0], max = pts[0], last = pts[pts.length - 1];
+    pts.forEach(function (p) { if (p.hi < min.hi) min = p; if (p.hi > max.hi) max = p; });
+    tr.stats.appendChild(line('Gare valide nel periodo', String(pts.length)));
+    tr.stats.appendChild(line('SD medio', fmt1(G.round1(sum / pts.length)), true));
+    tr.stats.appendChild(line(k === 1 ? 'Migliore' : 'Media dei migliori ' + k, fmt1(G.round1(best))));
+    tr.stats.appendChild(line('Migliore', fmt1(min.hi) + '  ' + displayDate(min.date)));
+    tr.stats.appendChild(line('Peggiore', fmt1(max.hi) + '  ' + displayDate(max.date)));
+    tr.stats.appendChild(line('Ultimo', fmt1(last.hi) + '  ' + displayDate(last.date)));
   }
 
   // ---------------- HCP di gioco ----------------
@@ -589,7 +625,7 @@
     imp.onclick = startImport;
     exp.onclick = doExport;
 
-    var list = rounds(), counting = countingIds(list), adj = adjustedById(list);
+    var list = rounds(), counting = countingIds(list), adj = adjustedById(list), changes = G.hiChanges(list, state.initialHi);
     c.appendChild(el('p', 'hint pad', list.length + " gare. ★ = conta per l'HI. Tocca una gara per modificarla."));
     var ul = el('div', 'list'); c.appendChild(ul);
     var validSeen = 0;
@@ -607,7 +643,8 @@
         (r.method === 'colpi' ? ' · ' + r.gross + ' colpi lordi' : (r.stableford > 0 ? ' · ' + r.stableford + ' punti' : '')) +
         (r.playingHcp !== 0 || !r.imported ? ' · HCP gioco ' + r.playingHcp : '') +
         (r.holes === 9 ? ' · 9 buche' : '') + (r.esr ? ' · eccezionale ' + fmt1(r.esr) : '') +
-        (r.valid ? '' : ' · NON valida') + (r.imported ? ' · importata' : '');
+        (r.valid ? '' : ' · NON valida') + (r.imported ? ' · importata' : '') +
+        (changes[r.id] ? ' · HI ' + fmt1(changes[r.id][0]) + ' → ' + fmt1(changes[r.id][1]) : '');
       item.appendChild(t1);
       item.appendChild(el('div', 't2', detail));
       item.onclick = function () { editRound(r); };
@@ -621,7 +658,7 @@
   function editRound(r) {
     dialog(displayDate(r.date) + ' · SD ' + fmt1(r.differential), null, [
       { label: r.valid ? 'Segna come NON valida per handicap' : 'Segna come valida per handicap', action: function () {
-        r.valid = !r.valid; updateStored(r); refreshHeader(); showTab(4);
+        r.valid = !r.valid; updateStored(r); refreshHeader(); showTab(5);
       } },
       { label: 'Elimina gara', danger: true, action: function () { setTimeout(function () { confirmDelete(r); }, 50); } },
       { label: 'Annulla' }
@@ -631,7 +668,7 @@
     dialog(null, 'Eliminare la gara del ' + displayDate(r.date) + '?', [
       { label: 'Elimina', danger: true, action: function () {
         state.rounds = state.rounds.filter(function (x) { return x.id !== r.id; });
-        persist(); refreshHeader(); showTab(4);
+        persist(); refreshHeader(); showTab(5);
       } },
       { label: 'Annulla' }
     ]);
@@ -681,7 +718,7 @@
           var s = fedFill[x.date + '|' + fmt1(x.differential)];
           if (s && typeof x.hiFed !== 'number') { x.hiFed = s.hiFed; x.fedSeq = s.fedSeq; }
         });
-        persist(); refreshHeader(); showTab(4);
+        persist(); refreshHeader(); showTab(5);
         toast(fresh.length + ' gare importate');
       } },
       { label: 'Annulla' }
@@ -766,7 +803,7 @@
       'Punteggio eccezionale: SD almeno 7 sotto l\'HI → −1, almeno 10 sotto → −2, applicato a quella gara e alle 19 precedenti.\n' +
       'Handicap Index = media dei migliori 8 delle ultime 20 gare valide. Con meno di 20 gare si usa la tabella WHS ' +
       '(3 gare: migliore −2; 4: migliore −1; 5: migliore; 6: media 2 migliori −1; 7-8: 2; 9-11: 3; 12-14: 4; 15-16: 5; 17-18: 6; 19: 7).\n' +
-      'Rating da ' + G.FEDERGOLF_URL + '\nVersione iPhone 0.9.3';
+      'Rating da ' + G.FEDERGOLF_URL + '\nVersione iPhone 0.9.4';
   }
   var refreshing = false;
   async function refreshCourses(manual) {

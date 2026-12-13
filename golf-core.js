@@ -508,6 +508,33 @@
     }
     return out;
   }
+  function chronoSort(allRounds) {
+    return allRounds.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return (a.id || 0) - (b.id || 0);
+    });
+  }
+  /** Andamento degli score differential: un punto per ogni gara valida, in ordine di data. */
+  function sdSeries(allRounds) {
+    return chronoSort(allRounds).filter(function (r) { return r.valid; })
+      .map(function (r) { return { date: r.date, hi: r.differential, course: r.course || '' }; });
+  }
+  /** HI prima e dopo ogni gara, per id. Gare importate: "Index Vecchio"/"Index Nuovo" federgolf se ci sono;
+   *  le altre: HI calcolato dall'app (prima di 3 gare valide vale l'HI iniziale). */
+  function hiChanges(allRounds, initialHi) {
+    var out = {}, sofar = [], current = initialHi;
+    chronoSort(allRounds).forEach(function (r) {
+      var before = current;
+      sofar.push(r);
+      var hi = handicapIndex(adjustedDifferentials(sortNewestFirst(sofar.slice())));
+      var after = hi !== null ? hi : initialHi;
+      if (r.imported && r.hiUsed > 0) before = r.hiUsed;
+      if (r.imported && typeof r.hiFed === 'number') after = r.hiFed;
+      out[r.id] = [before, after];
+      current = after;
+    });
+    return out;
+  }
   /** Punti nel periodo [from, to] (aaaa-mm-gg, estremi inclusi) e riepilogo. */
   function trendSummary(points, from, to) {
     var pts = points.filter(function (p) { return (!from || p.date >= from) && (!to || p.date <= to); });
@@ -522,7 +549,7 @@
   }
 
   var api = {
-    indexHistory: indexHistory, trendSummary: trendSummary,
+    indexHistory: indexHistory, trendSummary: trendSummary, sdSeries: sdSeries, hiChanges: hiChanges,
     MAX_INDEX: MAX_INDEX, FEDERGOLF_URL: FEDERGOLF_URL, round1: round1,
     playingHandicap: playingHandicap, scoreDifferential: scoreDifferential,
     playingHandicap9: playingHandicap9, nineHoleIndex: nineHoleIndex, scoreDifferential9: scoreDifferential9,

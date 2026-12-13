@@ -98,13 +98,14 @@ button.plain { background: transparent; color: var(--green-2); font-weight: 500;
 .chart { width: 100%; height: auto; display: block; touch-action: pan-y; }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
 .chart .ylab, .chart .xlab { fill: var(--muted); font-size: 11px; }
+.chart .refline { fill: none; stroke: var(--muted); stroke-width: 1.5; opacity: .6; }
 .chart .line { fill: none; stroke: var(--green-2); stroke-width: 2.5; stroke-linejoin: round; }
 .chart .dot { fill: var(--card); stroke: var(--green-2); stroke-width: 2; }
 .chart .mline { stroke: var(--muted); stroke-dasharray: 3 3; }
 .chart .mdot { fill: var(--green-2); stroke: var(--card); stroke-width: 2; }
 .readout { text-align: center; font-size: 14px; min-height: 20px; color: var(--text); font-variant-numeric: tabular-nums; }
 .formulas { white-space: pre-wrap; color: var(--muted); font-size: 12px; padding: 4px 2px; overflow-wrap: anywhere; }
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr);
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(7, 1fr);
   background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
 .tabbar button { background: none; border: 0; padding: 8px 1px 9px; color: var(--muted); font-size: 10px; line-height: 1.15; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tabbar svg { width: 26px; height: 26px; }
@@ -130,7 +131,8 @@ button.plain { background: transparent; color: var(--green-2); font-weight: 500;
   <button type="button" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Nuova gara</button>
   <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>Simula HCP</button>
   <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3"/><path d="M6 4l11 4-11 4"/><path d="M3 21h9"/></svg>HCP gioco</button>
-  <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Andamento</button>
+  <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Andamento HCP</button>
+  <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><circle cx="8" cy="14" r="1.5"/><circle cx="12" cy="9" r="1.5"/><circle cx="16" cy="13" r="1.5"/><circle cx="19" cy="7" r="1.5"/></svg>Andamento SD</button>
   <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Storico</button>
   <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Impostazioni</button>
 </nav>

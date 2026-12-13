@@ -1,4 +1,4 @@
-# Golf HCP per iPhone 0.9.3
+# Golf HCP per iPhone 0.9.4
 
 Stessa app della versione Android 0.7.3, come web app: si apre da Safari e si installa sulla schermata Home. Non serve un Mac, né l'App Store, né un account Apple a pagamento.
 
@@ -25,6 +25,11 @@ Scheda "HCP gioco": scrivi il campo e vedi subito l'HCP di gioco per ogni battit
 ## Andamento HCP
 Scheda "Andamento": grafico dell'Handicap Index nel tempo. Scegli il periodo con mese e anno di "Dal" e "Al" (dal primo giorno del mese all'ultimo) oppure con i pulsanti 3 mesi, 6 mesi, 1 anno, Tutto. Tocca il grafico per leggere data e HI di ogni punto. Sotto vedi HI a inizio e fine periodo, la variazione, il minimo e il massimo. Per le gare importate da federgolf usa l'"Index Nuovo" ufficiale; per le altre l'HI ricalcolato dall'app.
 
+
+## Andamento SD
+**Andamento SD**: grafico degli score differential, un punto per ogni gara valida, con lo stesso periodo Dal/Al e gli stessi pulsanti di Andamento HCP. La linea grigia è l'Handicap Index, per vedere come i due numeri si muovono insieme. Sotto trovi numero di gare, SD medio, media dei migliori 8 del periodo, migliore, peggiore e ultimo. Gli SD sono quelli della gara, senza le correzioni per punteggio eccezionale.
+
+Nello **Storico**, a fine riga, ogni gara mostra il cambio di Handicap Index: HI prima → HI dopo. Per le gare importate sono "Index Vecchio" e "Index Nuovo" di federgolf; per le altre l'HI calcolato dall'app.
 ## Formule
 Identiche alla versione Android (stesso codice di calcolo, verificato sul tuo export federgolf 2025-2026: 39 SD su 39 e 20 "Index Nuovo" su 20 uguali a federgolf).
 - HCP di gioco = HI × (Slope ÷ 113) + (CR − Par), arrotondato all'intero.
