@@ -1,0 +1,9 @@
+{
+  "appId": "com.stefanogambare.golfhcp",
+  "appName": "Golf HCP",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  },
+  "android": { "backgroundColor": "#0E4A2B" }
+}

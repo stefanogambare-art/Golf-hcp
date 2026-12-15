@@ -725,6 +725,15 @@
     ]);
   }
   async function shareFile(name, text, type) {
+    var cap = window.Capacitor, P = cap && cap.Plugins;
+    if (cap && cap.isNativePlatform && cap.isNativePlatform() && P && P.Filesystem && P.Share) {
+      // App Android/iOS: la WebView non sa scaricare file, quindi lo scrive e apre il pannello Condividi del telefono
+      try {
+        var w = await P.Filesystem.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
+        await P.Share.share({ title: name, files: [w.uri] });
+      } catch (e) { if (!/cancel/i.test((e && e.message) || '')) toast('Impossibile condividere il file: ' + ((e && e.message) || e)); }
+      return;
+    }
     var blob = new Blob([text], { type: type });
     try {
       var file = new File([blob], name, { type: type });
@@ -803,7 +812,10 @@
       'Punteggio eccezionale: SD almeno 7 sotto l\'HI → −1, almeno 10 sotto → −2, applicato a quella gara e alle 19 precedenti.\n' +
       'Handicap Index = media dei migliori 8 delle ultime 20 gare valide. Con meno di 20 gare si usa la tabella WHS ' +
       '(3 gare: migliore −2; 4: migliore −1; 5: migliore; 6: media 2 migliori −1; 7-8: 2; 9-11: 3; 12-14: 4; 15-16: 5; 17-18: 6; 19: 7).\n' +
-      'Rating da ' + G.FEDERGOLF_URL + '\nVersione iPhone 0.9.5';
+      'Fonte dei rating (Course Rating e Slope): Federazione Italiana Golf, ' + G.FEDERGOLF_URL + '. CR, Slope e Par si possono sempre correggere a mano.\n' +
+      'Golf HCP è un\'app indipendente e non ufficiale: non è affiliata né approvata da Federgolf, R&A o USGA. L\'Handicap Index calcolato è una stima; fa fede quello ufficiale della tua federazione.\n' +
+      'Privacy: l\'app non raccoglie dati personali; tutto resta su questo dispositivo.\n' +
+      'Versione ' + (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() !== 'web' ? (window.Capacitor.getPlatform() === 'ios' ? 'iOS' : 'Android') : 'web') + ' 1.0.0';
   }
   var refreshing = false;
   async function refreshCourses(manual) {
