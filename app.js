@@ -745,10 +745,11 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   function doExport() {
-    var s = 'Data;Campo;Battitore;CR;Slope;Par;HI;HCP gioco;Calcolo;Stableford;Colpi lordi;Differenziale;Valida\n';
+    var s = 'Data;Campo;Battitore;CR;Slope;Par;HI;HCP gioco;Calcolo;Stableford;Colpi lordi;Differenziale;Valida;Eccezionale;PCC;Buche;Index nuovo\n';
     rounds().forEach(function (r) {
       s += [r.date, r.course.replace(/;/g, ','), r.tee, fmt1(r.courseRating), r.slope, r.par, fmt1(r.hiUsed), r.playingHcp,
-        r.method === 'colpi' ? 'colpi' : 'stableford', r.stableford, r.gross > 0 ? r.gross : '', fmt1(r.differential), r.valid ? 'si' : 'no'].join(';') + '\n';
+        r.method === 'colpi' ? 'colpi' : 'stableford', r.stableford, r.gross > 0 ? r.gross : '', fmt1(r.differential), r.valid ? 'si' : 'no',
+        r.esr ? fmt1(r.esr) : '0', r.pcc || 0, r.holes || 18, typeof r.hiFed === 'number' ? fmt1(r.hiFed) : ''].join(';') + '\n';
     });
     shareFile('golf-hcp-' + today() + '.csv', s, 'text/csv');
   }
@@ -815,7 +816,7 @@
       'Fonte dei rating (Course Rating e Slope): Federazione Italiana Golf, ' + G.FEDERGOLF_URL + '. CR, Slope e Par si possono sempre correggere a mano.\n' +
       'Golf HCP è un\'app indipendente e non ufficiale: non è affiliata né approvata da Federgolf, R&A o USGA. L\'Handicap Index calcolato è una stima; fa fede quello ufficiale della tua federazione.\n' +
       'Privacy: l\'app non raccoglie dati personali; tutto resta su questo dispositivo.\n' +
-      'Versione ' + (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() !== 'web' ? (window.Capacitor.getPlatform() === 'ios' ? 'iOS' : 'Android') : 'web') + ' 1.0.0';
+      'Versione ' + (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() !== 'web' ? (window.Capacitor.getPlatform() === 'ios' ? 'iOS' : 'Android') : 'web') + ' 1.0.1';
   }
   var refreshing = false;
   async function refreshCourses(manual) {

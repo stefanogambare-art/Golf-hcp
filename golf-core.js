@@ -329,6 +329,8 @@
         continue;
       }
       x.valid = !notValid;
+      // file senza colonna dei punteggi eccezionali (es. CSV esportato dall'app): li ricalcola da HI e SD della gara
+      if (cEsr < 0 && x.valid && x.hiUsed > 0) x.esr = exceptionalReduction(x.hiUsed, x.differential);
       res.rounds.push(x);
     }
     // ordine cronologico dentro il file (l'export federgolf va dal più recente): serve a scegliere
